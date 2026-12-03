@@ -209,3 +209,48 @@ La tasa se estima utilizando como denominador los clientes calificados en A, B, 
 - `sql/granularidad.sql`: validación de la llave natural.
 - `sql/indicador_1.sql`: cálculo del indicador.
 - `sql/controles_indicador.sql`: validación de los controles del indicador. 
+## Mi hecho (S6)
+
+### Construcción de la tabla de hechos
+
+- Dataset: `mart`.
+- Tabla: `mart.fct_cartera`.
+- Origen: `staging.stg_rvii_eis8`.
+- Granularidad: un registro consolidado de cartera por entidad financiera, fecha de corte, unidad y concepto reportado.
+- Llave natural: `tipo_entidad`, `codigo_entidad`, `fecha_corte`, `unicap`, `renglon` y `desc_renglon`.
+
+Se construyó una tabla de hechos que conserva las medidas de cartera, los saldos y las cantidades de clientes por calificación de riesgo. Se aplicó la regla H1, priorizando la fecha de actualización más reciente y utilizando el identificador de fila como criterio de desempate.
+
+Se conservaron todos los productos financieros para permitir futuros análisis sin limitar la tabla al indicador de tarjetas de crédito.
+
+### Controles de la tabla de hechos
+
+| Control | Esperado | Obtenido |
+|---|---:|---:|
+| Filas del staging | 64794 | 64794 |
+| Llaves naturales distintas | 64794 | 64794 |
+| Filas de la tabla de hechos | 64794 | 64794 |
+| Llaves con copias | 0 | 0 |
+| Filas del indicador | 1606 | 1606 |
+
+### Equivalencia del indicador
+
+Se compararon los resultados del indicador calculado desde el staging y desde la tabla de hechos mediante EXCEPT DISTINCT en ambas direcciones.
+
+| Control | Resultado |
+|---|---:|
+| Filas del indicador desde staging | 1606 |
+| Filas del indicador desde el hecho | 1606 |
+| Diferencias desde staging | 0 |
+| Diferencias desde el hecho | 0 |
+
+Los resultados confirman que la tabla de hechos conserva la información necesaria para reproducir el indicador sin diferencias.
+
+### Archivos SQL
+
+- `sql/fct_cartera.sql`: construcción de la tabla de hechos.
+- `sql/indicador_1_desde_hecho.sql`: cálculo del indicador desde la tabla de hechos.
+
+### Conclusión
+
+La tabla de hechos permite consultar la información de manera más sencilla, sin repetir la preparación de los datos ni la regla H1 en cada consulta. Se conservaron los 64794 registros y se comprobó la equivalencia de los 1606 resultados del indicador de morosidad en tarjetas de crédito.

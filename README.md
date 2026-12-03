@@ -136,3 +136,76 @@ Utilicé SAFE_CAST porque me permite convertir los tipos de datos sin que la con
 **3. ¿Qué pasaría si en una próxima extracción llega un texto en la columna de número de clientes morosos?**
 
 Si llega un texto que no representa un número, SAFE_CAST devuelve un valor nulo sin detener la consulta. Con los controles de calidad puedo diferenciar los valores que ya venían vacíos de aquellos que no se pudieron convertir y revisar la información antes de calcular los indicadores.
+## Mi indicador (S6)
+
+### Granularidad
+
+Una fila del staging representa la información consolidada de cartera de una entidad financiera para una fecha de corte, una unidad de captura y un concepto específico del producto financiero.
+
+**Llave natural:** tipo_entidad, codigo_entidad, fecha_corte, unicap, renglon y desc_renglon.
+
+**Periodo de análisis:** desde el 1 de enero de 2020.
+
+**Validación de granularidad:**
+
+- Filas del staging: 64.794.
+- Llaves distintas: 64.794.
+- Llaves con sus valores: 64.794.
+
+La validación confirma que existe una fila por cada llave natural en los datos actuales, por lo que se conserva la totalidad de los registros.
+### Definición del indicador
+
+**Pregunta de análisis:** ¿Cómo se comporta la morosidad y la distribución de clientes por calificación de riesgo en la cartera de tarjetas de crédito de los bancos colombianos para cada fecha de corte?
+
+**Indicador principal:** tasa de clientes con mora superior a 30 días en tarjetas de crédito por banco y mes.
+
+**Fórmula:** número de clientes con mora superior a 30 días dividido entre el total de clientes calificados en A, B, C, D y E, multiplicado por 100.
+
+**Filtros:**
+
+- Tipo de entidad: establecimientos bancarios (tipo_entidad = 1).
+- Producto: tarjetas de crédito (unicap = 2).
+- Concepto: total tarjetas de crédito (renglon = 5).
+- Fecha de corte: desde enero de 2020.
+
+**Agrupación:** entidad financiera y fecha de corte.
+
+**Registros esperados:** 1.606.
+
+**Validación:** se identificaron 22 bancos, 81 fechas de corte, cero registros con clientes morosos superiores al total de clientes calificados y cero registros sin clientes calificados.
+
+**Limitación:** la fuente no permite identificar directamente los clientes morosos dentro de cada calificación de riesgo. La distribución por calificación y la morosidad general se analizarán por separado.
+### Regla H1
+
+Se conserva un registro por llave natural mediante ROW_NUMBER(), priorizando la fecha de actualización más reciente y utilizando id_fila como criterio de desempate. La aplicación de esta regla no descartó registros, debido a que las 64.794 llaves son únicas.
+
+### Controles del indicador
+
+| Control | Esperado | Obtenido |
+|---|---:|---:|
+| Filas del staging | 64.794 | 64.794 |
+| Llaves distintas | 64.794 | 64.794 |
+| Filas después de H1 | 64.794 | 64.794 |
+| Filas del indicador | 1.606 | 1.606 |
+
+### Resultados del indicador
+
+Fecha de corte: 30 de septiembre de 2026.
+
+| Banco | Clientes calificados | Clientes morosos | Tasa de morosidad estimada |
+|---|---:|---:|---:|
+| Itaú | 49 | 20 | 40,82 % |
+| Banco Pichincha | 649 | 114 | 17,57 % |
+| Banco W | 12.276 | 1.809 | 14,74 % |
+| Bancolombia | 1.849.380 | 91.299 | 4,94 % |
+| Davivienda | 1.394.041 | 53.048 | 3,81 % |
+
+Los resultados permiten observar que una mayor cantidad de clientes morosos no necesariamente representa una mayor tasa de morosidad, debido a las diferencias en el tamaño de la cartera de clientes de cada entidad.
+
+La tasa se estima utilizando como denominador los clientes calificados en A, B, C, D y E, cuya equivalencia poblacional con los clientes reportados en mora queda pendiente de confirmar.
+
+### Archivos SQL
+
+- `sql/granularidad.sql`: validación de la llave natural.
+- `sql/indicador_1.sql`: cálculo del indicador.
+- `sql/controles_indicador.sql`: validación de los controles del indicador. 

@@ -105,7 +105,22 @@ de confirmar con el diccionario de datos.
 | _4_vencida_2_3_meses | _4_vencida_2_3_meses | T3: convertir a NUMERIC. |
 | _5_vencida_1_3_meses | _5_vencida_1_3_meses | T3: convertir a NUMERIC. |
 | _6_vencida_3_4_meses | _6_vencida_3_4_meses | T3: convertir a NUMERIC. |
-| _7_vencida_de_4_meses | _7_vencida_de_4_meses | T3: convertir a NUMERIC. |
+
+## Mi consulta en 3 respuestas (S4)
+
+Consulta: `sql/stg_rvii_eis8.sql`
+
+**1. ¿Qué significa que los registros en bruto y staging coincidan y que todos sus identificadores sean únicos?**
+
+Respuesta: Significa que durante el proceso de transformación no perdí ni agregué registros. Los 64.794 registros tenían identificadores únicos y solamente realicé cambios en los tipos de datos y limpieza de algunos campos de texto.
+
+**2. ¿Por qué utilicé SAFE_CAST en lugar de CAST para convertir los tipos de datos?**
+
+Respuesta: Utilicé SAFE_CAST porque me permite convertir los tipos de datos sin que la consulta falle cuando encuentra un valor incompatible. En caso de encontrar un dato incorrecto, devuelve un valor nulo. En mi consulta comprobé que no se presentaron errores de conversión.
+
+**3. ¿Qué pasaría si en una próxima extracción llega un texto en la columna de número de clientes morosos?**
+
+Respuesta: Si llega un texto en lugar de un número, SAFE_CAST lo convertiría en un valor nulo sin detener la consulta. Con los controles de calidad que realicé podría identificar ese error y revisar la información antes de utilizarla para calcular los indicadores.| _7_vencida_de_4_meses | _7_vencida_de_4_meses | T3: convertir a NUMERIC. |
 | _8_vencida_3_6_meses | _8_vencida_3_6_meses | T3: convertir a NUMERIC. |
 | _9_vencida_6_meses | _9_vencida_6_meses | T3: convertir a NUMERIC. |
 | _10_vencida_1_4_meses | _10_vencida_1_4_meses | T3: convertir a NUMERIC. |

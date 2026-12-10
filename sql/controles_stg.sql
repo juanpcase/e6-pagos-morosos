@@ -96,3 +96,43 @@ SELECT CONCAT('09 Errores de conversion: ', columna),
 FROM conversiones
 GROUP BY columna
 ORDER BY control;
+
+-- Control de granularidad: clave natural compuesta
+
+SELECT
+    tipo_entidad,
+    codigo_entidad,
+    fecha_corte,
+    unicap,
+    renglon,
+    desc_renglon,
+    COUNT(*) AS repeticiones
+FROM `estudia-datos-515116.staging.stg_rvii_eis8`
+GROUP BY
+    tipo_entidad,
+    codigo_entidad,
+    fecha_corte,
+    unicap,
+    renglon,
+    desc_renglon
+HAVING COUNT(*) > 1;
+
+-- Control de campos descriptivos
+
+SELECT
+    COUNTIF(nombreentidad IS NULL OR nombreentidad = '') AS entidad_vacia,
+    COUNTIF(descrip_uc IS NULL OR descrip_uc = '') AS producto_vacio,
+    COUNTIF(desc_renglon IS NULL OR desc_renglon = '') AS concepto_vacio
+FROM `estudia-datos-515116.staging.stg_rvii_eis8`;
+
+-- Control de distribucion anual y cobertura mensual
+
+SELECT
+    EXTRACT(YEAR FROM fecha_corte) AS anio,
+    COUNT(*) AS filas,
+    COUNT(DISTINCT id_fila) AS ids_unicos,
+    COUNT(DISTINCT fecha_corte) AS cortes,
+    COUNT(DISTINCT DATE_TRUNC(fecha_corte, MONTH)) AS meses
+FROM `estudia-datos-515116.staging.stg_rvii_eis8`
+GROUP BY anio
+ORDER BY anio;

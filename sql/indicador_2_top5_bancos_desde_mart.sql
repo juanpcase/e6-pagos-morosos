@@ -1,7 +1,7 @@
 -- Indicador 2 desde el mart (Sesión 7)
 -- Top 5 de bancos por promedio mensual de clientes morosos en tarjetas de
 -- crédito, 2023-2025, ahora con el nombre que trae la dimensión de entidades.
--- Esperado: los mismos valores de indicador_2.sql
+-- Esperado: los mismos valores de indicador_2_top5_bancos_tarjetas.sql
 -- (101.850 · 96.245 · 93.105 · 75.514 · 58.054).
 
 WITH mensual AS (

@@ -350,6 +350,28 @@ de analizar conjuntamente ambos indicadores.
   (cartera total − cartera vigente) / suma de la cartera total del
   año x 100.
 
+### Cartera del sector bancario en tarjetas de crédito
+
+Valores en billones de pesos (promedio mensual). Consulta:
+`sql/cartera_anual.sql`.
+
+| Año | Cartera total | Cartera vigente | Cartera vencida | % vencida |
+|---|---:|---:|---:|---:|
+| 2023 | 34,73 | 31,98 | 2,75 | 7,92 % |
+| 2024 | 34,95 | 32,06 | 2,89 | 8,26 % |
+| 2025 | 34,65 | 32,57 | 2,08 | 6,01 % |
+
+La cartera total de tarjetas de los bancos se mantuvo estable en los
+tres años; lo que cambió fue la cartera vencida, que bajó en 2025.
+El porcentaje vencido coincide con la tasa monetaria estimada.
+
+*Cálculo:* para cada mes se suman la cartera total
+(`saldo_cartera`) y la cartera vigente (`saldo_vigente`) de todos
+los bancos, y se promedian los 12 meses del año. La cartera vencida
+es la cartera total menos la vigente, y el % vencido es la suma de
+la cartera vencida del año / suma de la cartera total del año x 100.
+Un billón equivale a un millón de millones de pesos.
+
 ### Evolución de clientes morosos por banco
 
 | Banco | 2023 | 2024 | 2025 | Variación 2023-2025 |

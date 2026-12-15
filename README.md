@@ -8,6 +8,8 @@ Equipo E6 | Estud-IA | Análisis de Datos Intermedio
 - **Hallazgo:** las tarjetas de crédito son el producto con más clientes morosos (625.637 al mes en promedio); en 2025, BBVA tuvo el 30,03 % de la cartera vencida en tarjetas de los bancos con solo el 13,05 % del mercado.
 - **Límite:** las tasas de clientes son estimadas y los datos no informan castigos de cartera ni causas de la mora.
 
+**Contenido:** [1. El problema](#1-el-problema) · [2. La fuente](#2-la-fuente) · [3. Cómo repetirlo](#3-cómo-repetirlo) · [4. La cadena](#4-la-cadena) · [5. Calidad](#5-calidad) · [6. Conclusión](#6-conclusión) · [7. Qué sigue](#7-qué-sigue) · [Datos y permisos](#datos-y-permisos) · [Anexo: el camino del curso](#anexo-el-camino-del-curso)
+
 ## 1. El problema
 
 **Usuario y decisión.** El equipo de riesgo de crédito de BBVA Colombia
@@ -132,11 +134,11 @@ indicadores y hallazgos.
 |---|---|---:|
 | API `rvii-eis8` con el filtro 2023-2025 | `extraer.py`, `conteos.csv` | 28.866 |
 | `bruto.rvii_eis8` (todo texto) | `preparar_carga.py`, `bq load` | 28.866 |
-| `staging.stg_rvii_eis8` (vista con tipos) | `sql/stg_rvii_eis8.sql` | 28.866 |
-| `mart.fct_cartera` (tabla de hechos) | `sql/fct_cartera.sql` | 28.866 |
-| `mart.dim_entidad` (dimensión: una fila por entidad) | `sql/dim_entidad.sql` | 53 |
-| `mart.vw_tarjetas_mensual` (bancos, tarjetas, renglón TOTAL; una fila por banco y mes) | `sql/vw_tarjetas_mensual_indicador_3.sql` | 754 |
-| Indicadores y hallazgos | `sql/indicador_1_ranking_productos.sql` a `sql/indicador_6_cartera_anual_tarjetas.sql`, `sql/hallazgo_1.sql`, `sql/hallazgo_2.sql` | — |
+| `staging.stg_rvii_eis8` (vista con tipos) | [`sql/stg_rvii_eis8.sql`](sql/stg_rvii_eis8.sql) | 28.866 |
+| `mart.fct_cartera` (tabla de hechos) | [`sql/fct_cartera.sql`](sql/fct_cartera.sql) | 28.866 |
+| `mart.dim_entidad` (dimensión: una fila por entidad) | [`sql/dim_entidad.sql`](sql/dim_entidad.sql) | 53 |
+| `mart.vw_tarjetas_mensual` (bancos, tarjetas, renglón TOTAL; una fila por banco y mes) | [`sql/vw_tarjetas_mensual_indicador_3.sql`](sql/vw_tarjetas_mensual_indicador_3.sql) | 754 |
+| Indicadores y hallazgos | [`sql/indicador_1_ranking_productos.sql`](sql/indicador_1_ranking_productos.sql) a [`sql/indicador_6_cartera_anual_tarjetas.sql`](sql/indicador_6_cartera_anual_tarjetas.sql), [`sql/hallazgo_1.sql`](sql/hallazgo_1.sql), [`sql/hallazgo_2.sql`](sql/hallazgo_2.sql) | — |
 
 **Reglas, con su cifra.** Ninguna regla quita filas: 28.866 antes y
 28.866 después en el staging y en el hecho. Ejemplo con la fila de
@@ -185,7 +187,7 @@ Bancolombia, tarjetas de crédito, renglón TOTAL, diciembre de 2025:
 
 **El control que se vio fallar.** Con la llave de cinco columnas
 (sin `desc_renglon`), el control de unicidad dio 244 combinaciones
-repetidas (488 filas), por la rareza descrita en la sección 2. No se
+repetidas (488 filas), por la rareza descrita en la [sección 2](#2-la-fuente). No se
 ajustó el esperado: se corrigió la llave, que con seis columnas da 0.
 
 **Límites de calidad conocidos.**
@@ -200,12 +202,12 @@ El análisis de tarjetas de crédito incluye 21 bancos en 2023, 21 en
 2024 y 22 en 2025.
 
 **Hallazgo 1. Las tarjetas de crédito son el producto con más
-clientes morosos** (`sql/hallazgo_1.sql`): un promedio mensual de
+clientes morosos** ([`sql/hallazgo_1.sql`](sql/hallazgo_1.sql)): un promedio mensual de
 625.637 clientes morosos, 38,7 % más que libre inversión, y el
 primer lugar en los tres años.
 
 **Hallazgo 2. BBVA concentra una cartera vencida mayor a su tamaño**
-(`sql/hallazgo_2.sql`): en 2025 tuvo el 30,03 % de la cartera
+([`sql/hallazgo_2.sql`](sql/hallazgo_2.sql)): en 2025 tuvo el 30,03 % de la cartera
 vencida en tarjetas del sector bancario con solo el 13,05 % de la
 cartera total. Es el único de los cinco bancos con más morosos cuyos
 clientes morosos aumentaron entre 2023 y 2025 (+24,6 %).
@@ -223,7 +225,7 @@ cartera.
 proporciones (participaciones y tasas) calculados sobre el total
 reportado por los bancos, no sobre una muestra, por lo que no
 dependen del azar. La confianza se apoya en los controles de la
-sección 5: las cifras cuadran en todas las capas (28.866 registros),
+[sección 5](#5-calidad): las cifras cuadran en todas las capas (28.866 registros),
 no hay claves repetidas y los dos métodos de cálculo de la cartera
 vencida coinciden. Las tasas de clientes son estimadas, porque la
 fuente no cruza los clientes en mora con los clientes calificados.
@@ -252,8 +254,8 @@ bancario bajaron 34,9 %. Antes de decidir, falta verificar:
    fuente no trae.
 2. **Tasas estimadas.** La tasa de clientes es una aproximación.
 3. **Castigos de cartera.** La caída de morosos de Banco de Bogotá y
-   Falabella puede deberse en parte a castigos (ver «Efecto de los
-   castigos de cartera» en el anexo), no solo a una mejor cobranza.
+   Falabella puede deberse en parte a castigos (ver [«Efecto de los
+   castigos de cartera»](#efecto-de-los-castigos-de-cartera) en el anexo), no solo a una mejor cobranza.
    Antes de tomar a otros bancos como referencia, BBVA debería revisar
    el reporte de castigos de la Superintendencia Financiera.
 
@@ -363,7 +365,7 @@ página, compara las filas traídas con las esperadas y solo guarda el
 bruto si la corrida está completa. Cada corrida queda en
 `conteos.csv`. La corrida definitiva (10 de diciembre de 2026, 08:57)
 trajo 28.866 de 28.866 filas con el filtro 2023-2025. La rareza vista
-en el bruto está descrita en la sección 2.
+en el bruto está descrita en la [sección 2](#2-la-fuente).
 
 ### Carga y staging (Sesión 4)
 
@@ -431,9 +433,9 @@ transformados. En todos los casos se obtuvieron 28.866 registros.
 
 ### Granularidad (Sesión 5)
 
-Qué es una fila y su llave están en la sección 2; el control de
-`sql/granularidad.sql` (0 claves repetidas) y la prueba con cinco
-columnas que falló están en la sección 5.
+Qué es una fila y su llave están en la [sección 2](#2-la-fuente); el control de
+[`sql/granularidad.sql`](sql/granularidad.sql) (0 claves repetidas) y la prueba con cinco
+columnas que falló están en la [sección 5](#5-calidad).
 
 ### Tabla de hechos (Sesión 6)
 
@@ -622,7 +624,7 @@ de analizar conjuntamente ambos indicadores.
 #### Cartera del sector bancario en tarjetas de crédito
 
 Valores en billones de pesos (promedio mensual). Consulta:
-`sql/indicador_6_cartera_anual_tarjetas.sql`.
+[`sql/indicador_6_cartera_anual_tarjetas.sql`](sql/indicador_6_cartera_anual_tarjetas.sql).
 
 | Año | Cartera total | Cartera vigente | Cartera vencida | % vencida |
 |---|---:|---:|---:|---:|
@@ -709,7 +711,7 @@ promediada en los 12 meses.
 Un castigo saca de la cartera las deudas que el banco considera
 irrecuperables, por lo que los clientes morosos bajan sin que mejore
 la cobranza. La fuente no informa los castigos, así que se buscó una
-señal indirecta (`sql/analisis_senal_castigos.sql`): un mes en el que caen al
+señal indirecta ([`sql/analisis_senal_castigos.sql`](sql/analisis_senal_castigos.sql)): un mes en el que caen al
 mismo tiempo la cartera con mora mayor a 6 meses y el saldo en
 calificación E (20 % o más), bajan los clientes morosos y la cartera
 vigente no crece.
@@ -750,7 +752,7 @@ del tipo (bancos, corporaciones financieras, compañías de
 financiamiento, instituciones oficiales especiales y cooperativas
 financieras). Tiene 53 filas, de las cuales 30 son bancos.
 
-| Control (`sql/controles_mart.sql`) | Valor | ¿Es lo esperado? |
+| Control ([`sql/controles_mart.sql`](sql/controles_mart.sql)) | Valor | ¿Es lo esperado? |
 |---|---:|---|
 | 01 Filas en el hecho | 28.866 | Sí |
 | 02 Claves repetidas en la dimensión | 0 | Sí |
@@ -759,7 +761,7 @@ financieras). Tiene 53 filas, de las cuales 30 son bancos.
 | 05 Suma de clientes morosos antes del JOIN | 94.830.926 | Sí |
 | 06 Suma de clientes morosos después del JOIN | 94.830.926 | Sí (igual a 05) |
 
-El indicador desde el mart (`sql/indicador_2_top5_bancos_desde_mart.sql`) da el mismo
+El indicador desde el mart ([`sql/indicador_2_top5_bancos_desde_mart.sql`](sql/indicador_2_top5_bancos_desde_mart.sql)) da el mismo
 top 5 que el de la Sesión 6, ahora con el nombre y el tipo de entidad
 que trae la dimensión: **Sí**.
 
@@ -776,9 +778,9 @@ Se conservaron los valores originales de la fuente.
 
 ### Conclusión (Sesión 8)
 
-La conclusión, con sus dos hallazgos (`sql/hallazgo_1.sql` y
-`sql/hallazgo_2.sql`), cuánto confiar, lo que no dice y la
-recomendación, está en la sección 6.
+La conclusión, con sus dos hallazgos ([`sql/hallazgo_1.sql`](sql/hallazgo_1.sql) y
+[`sql/hallazgo_2.sql`](sql/hallazgo_2.sql)), cuánto confiar, lo que no dice y la
+recomendación, está en la [sección 6](#6-conclusión).
 
 ### Cierre (Sesión 9)
 

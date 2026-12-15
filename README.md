@@ -83,8 +83,11 @@ financiamiento, cooperativas financieras, entre otras): saldo total,
 cartera vigente, cartera vencida por tramos de mora, número de clientes en
 mora y número de clientes y saldo en cada calificación de riesgo
 (A a E). El análisis de este proyecto usa solo los bancos
-(tipo_entidad = 1): 30 bancos en total, de los cuales entre 21 y 22
-reportan tarjetas de crédito en cada año del periodo 2023-2025.
+(tipo_entidad = 1): 30 bancos en total, de los cuales 22 reportan
+tarjetas de crédito en algún momento del periodo: 21 en 2023, 21 en
+2024 y 22 en 2025. El número cambia porque Banco W (desde julio de
+2023), Ban100 (desde septiembre de 2023) y Lulo Bank (desde enero de
+2025) empezaron a reportar tarjetas durante el periodo.
 
 Cada fila representa la cartera de una entidad financiera en un
 producto de crédito en una fecha de corte mensual. Cada producto
@@ -287,7 +290,8 @@ reportantes y no únicamente los cinco seleccionados.
 ### Comportamiento del sector bancario en tarjetas de crédito
 
 Las cifras corresponden a los bancos que reportan tarjetas de crédito
-(entre 21 y 22 por año), no a todo el sistema financiero. El promedio
+(21 en 2023, 21 en 2024 y 22 en 2025), no a todo el sistema
+financiero. El promedio
 de morosos es el promedio mensual del total de clientes con mora
 mayor a 30 días en tarjetas de crédito de esos bancos.
 
@@ -496,8 +500,8 @@ responde a una menor colocación.
 
 **Población y periodo.** Bancos colombianos (tipo_entidad = 1),
 renglón TOTAL (renglon = 5), entre enero de 2023 y diciembre de 2025.
-El análisis de tarjetas de crédito incluye entre 21 y 22 bancos por
-año.
+El análisis de tarjetas de crédito incluye 21 bancos en 2023, 21 en
+2024 y 22 en 2025.
 
 **Hallazgo 1. Las tarjetas de crédito son el producto con más
 clientes morosos** (`sql/indicador_1.sql`): un promedio mensual de

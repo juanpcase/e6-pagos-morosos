@@ -4,7 +4,7 @@
 -- de los cinco bancos con más morosos cuyos clientes morosos aumentaron
 -- entre 2023 y 2025.
 --
--- Usa la vista mensual de tarjetas (sql/indicador_3_vista_tarjetas_mensual.sql).
+-- Usa la vista mensual de tarjetas (sql/vw_tarjetas_mensual_indicador_3.sql).
 -- Participaciones: promedio de los 12 meses de 2025.
 -- Variación: promedio mensual de morosos 2025 frente a 2023.
 -- Qué debería salir: 30,03 % de la cartera vencida, 13,05 % del mercado

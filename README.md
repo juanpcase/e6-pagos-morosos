@@ -80,7 +80,7 @@ for f in stg_rvii_eis8 controles_stg fct_cartera granularidad \
          indicador_1_ranking_productos_por_anio \
          indicador_2_top5_bancos_tarjetas \
          indicador_2_top5_bancos_desde_mart \
-         indicador_3_vista_tarjetas_mensual \
+         vw_tarjetas_mensual_indicador_3 \
          indicador_4_sector_bancario_anual \
          indicador_5_evolucion_top5 \
          controles_indicador cartera_anual \
@@ -99,7 +99,7 @@ done
 | `granularidad.sql` | Ninguna clave natural repetida |
 | `dim_entidad.sql` y `controles_mart.sql` | 53 entidades (30 bancos); 28.866 filas y 94.830.926 clientes morosos antes y después del JOIN |
 | `indicador_2_top5_bancos_desde_mart.sql` | El mismo top 5 de `indicador_2_top5_bancos_tarjetas.sql`: 101.850 · 96.245 · 93.105 · 75.514 · 58.054 |
-| `indicador_3_vista_tarjetas_mensual.sql` (vista `vw_tarjetas_mensual`) | 754 filas: 22 bancos y 36 meses |
+| `vw_tarjetas_mensual_indicador_3.sql` (vista `vw_tarjetas_mensual`) | 754 filas: 22 bancos y 36 meses |
 | `hallazgo_1.sql` | Tarjetas de crédito 625.637; libre inversión 451.094; diferencia 38,7 % |
 | `hallazgo_2.sql` | BBVA: 13,05 % del mercado, 30,03 % de la cartera vencida, +24,6 % de morosos |
 | `controles_indicador.sql` | Tasa monetaria igual por ambos métodos: 7,9217 %, 8,2635 % y 6,0102 % |
@@ -117,7 +117,7 @@ indicadores y hallazgos.
 | `staging.stg_rvii_eis8` (vista con tipos) | `sql/stg_rvii_eis8.sql` | 28.866 |
 | `mart.fct_cartera` (tabla de hechos) | `sql/fct_cartera.sql` | 28.866 |
 | `mart.dim_entidad` (dimensión: una fila por entidad) | `sql/dim_entidad.sql` | 53 |
-| `mart.vw_tarjetas_mensual` (bancos, tarjetas, renglón TOTAL; una fila por banco y mes) | `sql/indicador_3_vista_tarjetas_mensual.sql` | 754 |
+| `mart.vw_tarjetas_mensual` (bancos, tarjetas, renglón TOTAL; una fila por banco y mes) | `sql/vw_tarjetas_mensual_indicador_3.sql` | 754 |
 | Indicadores y hallazgos | `sql/indicador_1_ranking_productos.sql` a `sql/indicador_5_evolucion_top5.sql`, `sql/hallazgo_1.sql`, `sql/hallazgo_2.sql` | — |
 
 **Reglas, con su cifra.** Ninguna regla quita filas: 28.866 antes y

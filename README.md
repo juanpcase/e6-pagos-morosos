@@ -83,7 +83,7 @@ for f in stg_rvii_eis8 controles_stg fct_cartera granularidad \
          vw_tarjetas_mensual_indicador_3 \
          indicador_4_sector_bancario_anual \
          indicador_5_evolucion_top5 \
-         controles_indicador cartera_anual \
+         controles_indicador indicador_6_cartera_anual_tarjetas \
          hallazgo_1 hallazgo_2 senal_castigos; do
   bq query --use_legacy_sql=false < sql/$f.sql
 done
@@ -118,7 +118,7 @@ indicadores y hallazgos.
 | `mart.fct_cartera` (tabla de hechos) | `sql/fct_cartera.sql` | 28.866 |
 | `mart.dim_entidad` (dimensión: una fila por entidad) | `sql/dim_entidad.sql` | 53 |
 | `mart.vw_tarjetas_mensual` (bancos, tarjetas, renglón TOTAL; una fila por banco y mes) | `sql/vw_tarjetas_mensual_indicador_3.sql` | 754 |
-| Indicadores y hallazgos | `sql/indicador_1_ranking_productos.sql` a `sql/indicador_5_evolucion_top5.sql`, `sql/hallazgo_1.sql`, `sql/hallazgo_2.sql` | — |
+| Indicadores y hallazgos | `sql/indicador_1_ranking_productos.sql` a `sql/indicador_6_cartera_anual_tarjetas.sql`, `sql/hallazgo_1.sql`, `sql/hallazgo_2.sql` | — |
 
 **Reglas, con su cifra.** Ninguna regla quita filas: 28.866 antes y
 28.866 después en el staging y en el hecho. Ejemplo con la fila de
@@ -318,7 +318,7 @@ riesgo de crédito tome decisiones sobre su política de crédito.
 | 2 | Identificar los cinco bancos con mayor promedio mensual de clientes morosos en el producto seleccionado. | Top 5 de bancos y su participación en el total de clientes morosos del sector bancario (indicador 2). | Se aplica el mismo filtro del objetivo 1 al producto seleccionado. | Delimita los bancos de referencia con los que se compara a BBVA. | Periodo 2023-2025 |
 | 3 | Comparar las tasas de morosidad y la cartera vencida de BBVA y de los cinco bancos con más clientes morosos frente al sector bancario. | Tasa estimada de clientes morosos (indicador 2), tasa monetaria estimada y cartera vencida (indicador 3), por banco y por año. | Los saldos de cartera total, vigente y por tramos de mora vienen en la fuente. | Evita juzgar a un banco solo por la cantidad de morosos y permite ver su proporción de morosidad. | Anual, 2023-2025 |
 | 4 | Analizar la participación de mercado y la evolución de BBVA frente a los cinco bancos con más clientes morosos. | Participación de mercado y participación en la cartera vencida (indicador 4); variación anual de clientes morosos y posición frente a todos los bancos (indicador 5). | Se calcula con una vista mensual por banco del producto seleccionado. | Muestra si un banco concentra más cartera vencida que su tamaño en el mercado y cómo cambia su posición en el tiempo. | Anual, 2023-2025 |
-| 5 | Generar recomendaciones para BBVA a partir de los resultados obtenidos. | Recomendaciones sustentadas en los indicadores 1 a 5 (secciones Conclusión y Recomendaciones). | Se apoyan en resultados ya calculados y controlados. | Convierte el análisis en información útil para la decisión del usuario. | Al cierre del análisis |
+| 5 | Generar recomendaciones para BBVA a partir de los resultados obtenidos. | Recomendaciones sustentadas en los indicadores 1 a 6 (sección Conclusión). | Se apoyan en resultados ya calculados y controlados. | Convierte el análisis en información útil para la decisión del usuario. | Al cierre del análisis |
 
 #### Criterios de éxito
 
@@ -630,7 +630,7 @@ de analizar conjuntamente ambos indicadores.
 #### Cartera del sector bancario en tarjetas de crédito
 
 Valores en billones de pesos (promedio mensual). Consulta:
-`sql/cartera_anual.sql`.
+`sql/indicador_6_cartera_anual_tarjetas.sql`.
 
 | Año | Cartera total | Cartera vigente | Cartera vencida | % vencida |
 |---|---:|---:|---:|---:|

@@ -1,8 +1,11 @@
 fecha,conjunto,filtro,esperadas,traidas,ids_unicos,paginas,estado,archivo,detalle
+2026-11-19 11:43,rvii-eis8,$where=_3_vencida_1_2_meses > 0 OR _4_vencida_2_3_meses > 0 OR _5_vencida_1_3_meses > 0 OR _6_vencida_3_4_meses > 0 OR _7_vencida_de_4_meses > 0 OR _8_vencida_3_6_meses > 0 OR _9_vencida_6_meses > 0 OR _10_vencida_1_4_meses > 0 OR _11_vencida_4_6_meses > 0 OR _12_vencida_6_12_meses > 0 OR _13_vencida_12_18_meses > 0 OR _14_vencida_12_meses > 0 OR _15_vencida_18_meses > 0,89655,89655,89655,90,completa,data/raw/rvii-eis8_2026-11-19_114327.json,
+2026-11-19 12:08,rvii-eis8,$where=_3_vencida_1_2_meses > 0 OR _4_vencida_2_3_meses > 0 OR _5_vencida_1_3_meses > 0 OR _6_vencida_3_4_meses > 0 OR _7_vencida_de_4_meses > 0 OR _8_vencida_3_6_meses > 0 OR _9_vencida_6_meses > 0 OR _10_vencida_1_4_meses > 0 OR _11_vencida_4_6_meses > 0 OR _12_vencida_6_12_meses > 0 OR _13_vencida_12_18_meses > 0 OR _14_vencida_12_meses > 0 OR _15_vencida_18_meses > 0,89655,88655,88655,90,incompleta,,traídas distintas de esperadas
 2026-11-24 07:11,rvii-eis8,$where=fecha_corte >= '2020-01-01T00:00:00,,0,0,0,error,,"conteo: HTTP 400 Bad Request. {
   ""code"" : ""query.compiler.malformed"",
   ""error"" : true,
   ""message"" : ""Could not parse SoQL query \""select count(*) where fecha_corte >= '2020-01-01T00:00:00\"": Unexpected end of input:\nselect cou"
+2026-11-24 07:11,rvii-eis8,$where=_3_vencida_1_2_meses > 0 OR _4_vencida_2_3_meses > 0 OR _5_vencida_1_3_meses > 0 OR _6_vencida_3_4_meses > 0 OR _7_vencida_de_4_meses > 0 OR _8_vencida_3_6_meses > 0 OR _9_vencida_6_meses > 0 OR _10_vencida_1_4_meses > 0 OR _11_vencida_4_6_meses > 0 OR _12_vencida_6_12_meses > 0 OR _13_vencida_12_18_meses > 0 OR _14_vencida_12_meses > 0 OR _15_vencida_18_meses > 0,89655,89655,89655,90,completa,data/raw/rvii-eis8_2026-11-24_071109.json,
 2026-11-24 07:14,rvii-eis8,$where=fecha_corte >= '2020-01-01T00:00:00,,0,0,0,error,,"conteo: HTTP 400 Bad Request. {
   ""code"" : ""query.compiler.malformed"",
   ""error"" : true,
@@ -31,6 +34,7 @@ fecha,conjunto,filtro,esperadas,traidas,ids_unicos,paginas,estado,archivo,detall
   ""error"" : true,
   ""message"" : ""Unrecognized arguments [fecha_corte >]""
 }"
+2026-11-24 07:27,rvii-eis8,$where=(fecha_corte >= '2020-01-01T00:00:00'),64794,64794,64794,65,completa,data/raw/rvii-eis8_2026-11-24_072754.json,
 2026-11-24 07:28,rvii-eis8,$where=fecha_corte >= '2020-01-01T00:00:00,,0,0,0,error,,"conteo: HTTP 400 Bad Request. {
   ""code"" : ""query.compiler.malformed"",
   ""error"" : true,
@@ -45,3 +49,4 @@ fecha,conjunto,filtro,esperadas,traidas,ids_unicos,paginas,estado,archivo,detall
   ""message"" : ""Could not parse SoQL query \""select count(*) where fecha_corte>='2020-01-01\"": Unexpected end of input:\nselect count(*) where"
 2026-11-24 07:40,rvii-eis8,$where=(fecha_corte>='2020-01-01'),64794,64794,64794,65,completa,data/raw/rvii-eis8_2026-11-24_074030.json,
 2026-11-24 07:49,rvii-eis8,$where=(fecha_corte>='2020-01-01'),64794,64794,64794,65,completa,data/raw/rvii-eis8_2026-11-24_074907.json,
+2026-12-10 08:57,rvii-eis8,$where=(fecha_corte >= '2023-01-01T00:00:00' AND fecha_corte < '2026-01-01T00:00:00'),28866,28866,28866,29,completa,data/raw/rvii-eis8_2026-12-10_085723.json,

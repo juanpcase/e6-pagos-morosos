@@ -74,6 +74,7 @@ bq mk --dataset --location=US mart
 bq load --replace --source_format=NEWLINE_DELIMITED_JSON \
   bruto.rvii_eis8 data/bq/rvii-eis8.ndjson data/bq/rvii-eis8_esquema.json
 for f in stg_rvii_eis8 controles_stg fct_cartera granularidad \
+         dim_entidad controles_mart indicador_2_mart \
          vw_productos_mensual indicador_1 indicador_2 indicador_3 \
          indicador_4 indicador_5 controles_indicador cartera_anual \
          hallazgo_1 hallazgo_2 senal_castigos; do
@@ -89,6 +90,8 @@ done
 | `bq load` y `SELECT COUNT(*) FROM bruto.rvii_eis8` | 28.866 |
 | `stg_rvii_eis8` y `fct_cartera` | 28.866 filas cada una, 28.866 `id_fila` distintos |
 | `granularidad.sql` | Ninguna clave natural repetida |
+| `dim_entidad.sql` y `controles_mart.sql` | 53 entidades (30 bancos); 28.866 filas y 94.830.926 clientes morosos antes y después del JOIN |
+| `indicador_2_mart.sql` | El mismo top 5 de `indicador_2.sql`: 101.850 · 96.245 · 93.105 · 75.514 · 58.054 |
 | `indicador_3.sql` (vista `vw_tarjetas_mensual`) | 754 filas: 22 bancos y 36 meses |
 | `hallazgo_1.sql` | Tarjetas de crédito 625.637; libre inversión 451.094; diferencia 38,7 % |
 | `hallazgo_2.sql` | BBVA: 13,05 % del mercado, 30,03 % de la cartera vencida, +24,6 % de morosos |
@@ -106,6 +109,7 @@ indicadores y hallazgos.
 | `bruto.rvii_eis8` (todo texto) | `preparar_carga.py`, `bq load` | 28.866 |
 | `staging.stg_rvii_eis8` (vista con tipos) | `sql/stg_rvii_eis8.sql` | 28.866 |
 | `mart.fct_cartera` (tabla de hechos) | `sql/fct_cartera.sql` | 28.866 |
+| `mart.dim_entidad` (dimensión: una fila por entidad) | `sql/dim_entidad.sql` | 53 |
 | `mart.vw_tarjetas_mensual` (bancos, tarjetas, renglón TOTAL; una fila por banco y mes) | `sql/indicador_3.sql` | 754 |
 | Indicadores y hallazgos | `sql/indicador_1.sql` a `sql/indicador_5.sql`, `sql/hallazgo_1.sql`, `sql/hallazgo_2.sql` | — |
 
@@ -149,6 +153,8 @@ Bancolombia, tarjetas de crédito, renglón TOTAL, diciembre de 2025:
 | Unicidad | Claves naturales repetidas en el hecho (`granularidad.sql`) | 0 | Regla H1: una fila por clave | 0 · OK |
 | Consistencia | Filas: traídas, bruto, staging y hecho | 28.866 | `conteos.csv` (esperadas de la API) | 28.866 en todas · OK |
 | Consistencia | Tasa monetaria por diferencia (total − vigente) frente a la suma de tramos (`controles_indicador.sql`) | Iguales | Son dos formas de medir lo mismo | Iguales a cuatro decimales · OK |
+| Consistencia | Filas y suma de clientes morosos antes y después de unir el hecho con `dim_entidad` (`controles_mart.sql`) | Iguales | Un JOIN N:1 con clave única no agrega ni quita filas | 28.866 = 28.866 y 94.830.926 = 94.830.926 · OK |
+| Unicidad | Claves repetidas en `dim_entidad` y filas del hecho sin entidad (`controles_mart.sql`) | 0 | Una fila por entidad; todas las entidades salen del mismo staging | 0 y 0 · OK |
 | Validez | Valores que no se pudieron convertir a su tipo (`controles_stg.sql`) | 0 | La API entrega números y fechas como texto válido | 0 · OK |
 | Validez | Meses con más morosos que clientes calificados, cartera ≤ 0 o cartera vencida negativa (`controles_indicador.sql`) | 0 | Una parte no puede superar el total ni ser negativa | 0 · OK |
 
@@ -234,7 +240,6 @@ de morosos de Banco de Bogotá y Falabella viene de castigos, y repetir
 la comparación de BBVA descontando ese efecto.
 
 **Lo que no se alcanzó.**
-- El modelo con una dimensión (Sesión 7): no se construyó una tabla de dimensión de bancos ni `controles_mart.sql`.
 - El tablero en Power BI planteado en la bitácora (decisión 9).
 - El análisis por cosechas, que requiere datos que la fuente no publica.
 - Comparar la estrategia de BBVA con la de Bancolombia y Davivienda, que redujeron su morosidad mientras su cartera se mantuvo o creció.
@@ -734,6 +739,30 @@ Esta señal no confirma castigos: una reducción gradual también puede
 deberse a castigos pequeños y frecuentes. Para confirmarlo se requiere
 la información de castigos que la Superintendencia Financiera publica
 en otros reportes.
+
+### Modelo (Sesión 7)
+
+Una fila de `mart.dim_entidad` = una entidad financiera que reporta
+entre 2023 y 2025. Clave: `tipo_entidad` + `codigo_entidad`, porque el
+mismo código puede existir en distintos tipos de entidad. Regla de la
+clave: se toma tal como llega del staging; cada clave tiene un solo
+nombre en el periodo. Atributos: nombre de la entidad y descripción
+del tipo (bancos, corporaciones financieras, compañías de
+financiamiento, instituciones oficiales especiales y cooperativas
+financieras). Tiene 53 filas, de las cuales 30 son bancos.
+
+| Control (`sql/controles_mart.sql`) | Valor | ¿Es lo esperado? |
+|---|---:|---|
+| 01 Filas en el hecho | 28.866 | Sí |
+| 02 Claves repetidas en la dimensión | 0 | Sí |
+| 03 Filas del hecho sin dimensión | 0 | Sí |
+| 04 Filas después del JOIN | 28.866 | Sí (igual a 01) |
+| 05 Suma de clientes morosos antes del JOIN | 94.830.926 | Sí |
+| 06 Suma de clientes morosos después del JOIN | 94.830.926 | Sí (igual a 05) |
+
+El indicador desde el mart (`sql/indicador_2_mart.sql`) da el mismo
+top 5 que el de la Sesión 6, ahora con el nombre y el tipo de entidad
+que trae la dimensión: **Sí**.
 
 ### Controles del indicador (Sesión 7)
 

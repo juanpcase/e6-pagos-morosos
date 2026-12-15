@@ -492,6 +492,36 @@ de Bancolombia y Davivienda, que redujeron su morosidad manteniendo
 o aumentando su cartera, y estudiar si la reducción de Falabella
 responde a una menor colocación.
 
+## Conclusión (Sesión 8)
+
+**Población y periodo.** Bancos colombianos (tipo_entidad = 1),
+renglón TOTAL (renglon = 5), entre enero de 2023 y diciembre de 2025.
+El análisis de tarjetas de crédito incluye entre 21 y 22 bancos por
+año.
+
+**Hallazgo 1. Las tarjetas de crédito son el producto con más
+clientes morosos** (`sql/indicador_1.sql`): un promedio mensual de
+625.637 clientes morosos, 38,7 % más que libre inversión, y el
+primer lugar en los tres años.
+
+**Hallazgo 2. BBVA concentra una cartera vencida mayor a su tamaño**
+(`sql/indicador_5.sql`): en 2025 tuvo el 30,03 % de la cartera
+vencida en tarjetas del sector bancario con solo el 13,05 % de la
+cartera total. Es el único de los cinco bancos con más morosos cuyos
+clientes morosos aumentaron entre 2023 y 2025 (+24,6 %).
+
+**Cuánto confiar.** Las cifras cuadran en todas las etapas (28.866
+registros en API, carga, staging y tabla de hechos), no hay claves
+repetidas y los dos métodos de cálculo de la cartera vencida
+coinciden. Las tasas de clientes son estimadas, porque la fuente no
+cruza los clientes en mora con los clientes calificados.
+
+**Lo que no dicen los datos.** No informan los castigos de cartera,
+por lo que una caída de morosos puede no reflejar una mejor cobranza.
+Tampoco explican las causas de la mora, no permiten analizar
+clientes individuales ni cosechas, y no incluyen entidades distintas
+a los bancos.
+
 ## Herramientas utilizadas
 
 Python, API Socrata, Google Cloud Shell, BigQuery,

@@ -35,7 +35,25 @@ analizan entidades distintas a los bancos.
 
 ## 2. La fuente
 
-- **Conjunto de datos:** «Distribución de cartera por producto», Superintendencia Financiera de Colombia.
+El conjunto de datos «Distribución de cartera por producto» de la
+Superintendencia Financiera recopila, cada mes, la cartera de crédito
+que reportan las entidades vigiladas (bancos, compañías de
+financiamiento, cooperativas financieras, entre otras): saldo total,
+cartera vigente, cartera vencida por tramos de mora, número de clientes en
+mora y número de clientes y saldo en cada calificación de riesgo
+(A a E). El análisis de este proyecto usa solo los bancos
+(tipo_entidad = 1): 30 bancos en total, de los cuales 22 reportan
+tarjetas de crédito en algún momento del periodo: 21 en 2023, 21 en
+2024 y 22 en 2025. El número cambia porque Banco W (desde julio de
+2023), Ban100 (desde septiembre de 2023) y Lulo Bank (desde enero de
+2025) empezaron a reportar tarjetas durante el periodo.
+
+Es información agregada: cada valor es la suma
+de todos los clientes de la entidad en ese producto y mes (por
+ejemplo, el total de clientes en mora), sin datos de personas. Esto
+permite comparar entidades y productos, pero no analizar clientes
+individuales.
+
 - **Ficha:** https://www.datos.gov.co/d/rvii-eis8
 - **API:** https://www.datos.gov.co/resource/rvii-eis8.json
 - **Filtro:** `$where=(fecha_corte >= '2023-01-01T00:00:00' AND fecha_corte < '2026-01-01T00:00:00')`

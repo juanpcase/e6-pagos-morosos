@@ -158,7 +158,7 @@ repetidas (488 filas), por la rareza descrita en la sección 2. No se
 ajustó el esperado: se corrigió la llave, que con seis columnas da 0.
 
 **Límites de calidad conocidos.**
-- 53 registros tienen diferencias de un peso o más entre la cartera vencida por diferencia y por tramos (106,09 pesos en total); no cambian las tasas a cuatro decimales y se conservaron los valores de la fuente.
+- La cartera vencida se calculó de dos formas: cartera total menos vigente, y suma de los tramos de mora. En 53 de los 754 registros mensuales de tarjetas, las dos formas difieren en un peso o más, con 106,09 pesos en total frente a una cartera vencida de billones de pesos. Son diferencias de redondeo de la fuente: no cambian las tasas a cuatro decimales y se conservaron los valores originales.
 - Las tasas de clientes son estimadas: la fuente no cruza los clientes en mora con los clientes calificados de A a E.
 - Los datos no informan los castigos de cartera.
 

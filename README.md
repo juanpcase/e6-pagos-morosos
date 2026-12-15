@@ -269,11 +269,15 @@ de Banco de Bogotá.
 
 *Cálculo:* para cada banco se promedian sus clientes morosos en
 tarjetas de crédito de los 36 meses. El 67,9 % es la suma de los
-cinco promedios (424.768) dividida por el promedio mensual total de
-tarjetas (625.637).
+promedios mensuales de clientes morosos de los cinco bancos
+(424.768) dividida por el promedio mensual de clientes morosos en
+tarjetas de todos los bancos (625.637) x 100. Es decir, de cada 100
+clientes morosos en tarjetas, unos 68 están en estos cinco bancos.
 
 Tasa estimada de morosidad de clientes =
-Clientes morosos / Total reportado en categorías A-E x 100.
+Clientes morosos (mora mayor a 30 días) / Total de clientes
+calificados en A, B, C, D y E (todos los clientes del producto,
+estén o no en mora) x 100.
 
 ### 3. Morosidad monetaria
 
@@ -340,7 +344,8 @@ de analizar conjuntamente ambos indicadores.
 - Promedio de morosos: suma mensual de `clientes_morosos` de todos
   los bancos, promediada en los 12 meses del año.
 - Tasa de clientes estimada: suma de clientes morosos del año /
-  suma de clientes calificados de A a E del año x 100.
+  suma de todos los clientes calificados de A a E del año (estén o
+  no en mora) x 100.
 - Tasa monetaria estimada: suma de la cartera vencida del año
   (cartera total − cartera vigente) / suma de la cartera total del
   año x 100.

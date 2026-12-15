@@ -84,7 +84,7 @@ for f in stg_rvii_eis8 controles_stg fct_cartera granularidad \
          indicador_4_sector_bancario_anual \
          indicador_5_evolucion_top5 \
          controles_indicador indicador_6_cartera_anual_tarjetas \
-         hallazgo_1 hallazgo_2 senal_castigos; do
+         hallazgo_1 hallazgo_2 analisis_senal_castigos; do
   bq query --use_legacy_sql=false < sql/$f.sql
 done
 ```
@@ -717,7 +717,7 @@ promediada en los 12 meses.
 Un castigo saca de la cartera las deudas que el banco considera
 irrecuperables, por lo que los clientes morosos bajan sin que mejore
 la cobranza. La fuente no informa los castigos, así que se buscó una
-señal indirecta (`sql/senal_castigos.sql`): un mes en el que caen al
+señal indirecta (`sql/analisis_senal_castigos.sql`): un mes en el que caen al
 mismo tiempo la cartera con mora mayor a 6 meses y el saldo en
 calificación E (20 % o más), bajan los clientes morosos y la cartera
 vigente no crece.

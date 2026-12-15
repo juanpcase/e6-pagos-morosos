@@ -140,7 +140,7 @@ TOTAL.
 ### Decisión 13. Señal de castigos de cartera
 
 Como la fuente no informa los castigos, se construyó una señal
-indirecta (`sql/senal_castigos.sql`) para Banco de Bogotá y Banco
+indirecta (`sql/analisis_senal_castigos.sql`) para Banco de Bogotá y Banco
 Falabella. Se encontró un patrón compatible con un castigo en Banco
 de Bogotá entre octubre y diciembre de 2023; en Falabella no se
 observó un mes con esa señal. La señal no confirma castigos.

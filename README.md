@@ -140,6 +140,17 @@ de campos de texto y los controles de calidad.
 | Errores de conversión | 0 |
 | Meses analizados | 36 |
 
+Todas las etapas conservan los 28.866 registros, por lo que no se
+perdieron ni se duplicaron filas entre la API y BigQuery.
+
+*Cálculo:* los registros esperados son el conteo que informa la API
+(`count(*)`) para el periodo; los extraídos, las filas descargadas
+por `extraer.py`; los cargados y los de staging, un `COUNT(*)` sobre
+cada tabla. Los identificadores únicos son `COUNT(DISTINCT id_fila)`,
+los errores de conversión cuentan los valores no vacíos que
+`SAFE_CAST` no pudo convertir (`controles_stg.sql`) y los meses son
+`COUNT(DISTINCT fecha_corte)`.
+
 ### Distribución de registros
 
 | Año | Registros |
@@ -148,6 +159,12 @@ de campos de texto y los controles de calidad.
 | 2024 | 9.537 |
 | 2025 | 9.669 |
 | Total | 28.866 |
+
+Los tres años tienen un volumen similar de registros; las pequeñas
+diferencias se deben a que no todas las entidades reportan los
+mismos productos cada mes.
+
+*Cálculo:* número de filas por año de `fecha_corte`.
 
 ## Consulta en 3 respuestas (Sesión 4)
 
@@ -228,6 +245,10 @@ inversión.
 A partir de este resultado se enfocaron los demás indicadores
 en las tarjetas de crédito.
 
+*Cálculo:* para cada producto y mes se suman los clientes morosos
+(`clientes_morosos`) de todos los bancos en el renglón TOTAL; luego
+se promedian los 36 meses. El 38,7 % es 625.637 / 451.094 − 1.
+
 ### 2. Morosidad de clientes
 
 Se identificaron los cinco bancos con mayor promedio mensual
@@ -243,7 +264,13 @@ de clientes morosos en tarjetas de crédito.
 
 Estos cinco bancos concentran aproximadamente el 67,9 % del
 promedio mensual de clientes morosos en tarjetas de crédito
-reportados por los bancos.
+reportados por los bancos. BBVA ocupa el segundo lugar, muy cerca
+de Banco de Bogotá.
+
+*Cálculo:* para cada banco se promedian sus clientes morosos en
+tarjetas de crédito de los 36 meses. El 67,9 % es la suma de los
+cinco promedios (424.768) dividida por el promedio mensual total de
+tarjetas (625.637).
 
 Tasa estimada de morosidad de clientes =
 Clientes morosos / Total reportado en categorías A-E x 100.
@@ -309,6 +336,15 @@ En 2024 disminuyó la cantidad de clientes morosos, pero
 aumentó la tasa monetaria, lo que demuestra la importancia
 de analizar conjuntamente ambos indicadores.
 
+*Cálculo:*
+- Promedio de morosos: suma mensual de `clientes_morosos` de todos
+  los bancos, promediada en los 12 meses del año.
+- Tasa de clientes estimada: suma de clientes morosos del año /
+  suma de clientes calificados de A a E del año x 100.
+- Tasa monetaria estimada: suma de la cartera vencida del año
+  (cartera total − cartera vigente) / suma de la cartera total del
+  año x 100.
+
 ### Evolución de clientes morosos por banco
 
 | Banco | 2023 | 2024 | 2025 | Variación 2023-2025 |
@@ -318,6 +354,14 @@ de analizar conjuntamente ambos indicadores.
 | Bancolombia | 106.495 | 104.436 | 68.385 | -35,8 % |
 | Banco Falabella | 112.838 | 73.061 | 40.642 | -64,0 % |
 | Banco Davivienda | 73.992 | 61.505 | 38.665 | -47,7 % |
+
+BBVA es el único de los cinco bancos cuyos clientes morosos
+aumentaron entre 2023 y 2025; los otros cuatro los redujeron, con la
+mayor caída en Banco Falabella.
+
+*Cálculo:* cada año muestra el promedio mensual de clientes morosos
+del banco en tarjetas de crédito. La variación es (promedio 2025 −
+promedio 2023) / promedio 2023 x 100.
 
 ### Comparación financiera 2025
 
@@ -330,10 +374,24 @@ de analizar conjuntamente ambos indicadores.
 | Banco Davivienda | 3,22 % | 3,80 % | 16,42 % | 10,44 % |
 | Sector bancario | 5,82 % | 6,01 % | 100 % | 100 % |
 
+BBVA tiene las tasas de morosidad más altas y es el único banco
+cuya participación en la cartera vencida (30,03 %) supera con
+amplitud su participación de mercado (13,05 %), más del doble.
+Bancolombia y Davivienda, en cambio, tienen una participación en la
+cartera vencida menor que su tamaño.
+
+*Cálculo:*
+- Las tasas se calculan igual que en la tabla del sector bancario,
+  con los datos de cada banco en 2025.
+- Participación de mercado: cartera total del banco / cartera total
+  en tarjetas de todos los bancos x 100, calculada cada mes y
+  promediada en el año.
+- Participación vencida: cartera vencida del banco / cartera vencida
+  en tarjetas de todos los bancos x 100, calculada de la misma forma.
+
 ### Cartera vencida promedio mensual en 2025
 
-Valores expresados en miles de millones de unidades monetarias
-reportadas por la fuente.
+Valores expresados en miles de millones de pesos.
 
 | Banco | Cartera vencida estimada |
 |---|---:|
@@ -344,7 +402,11 @@ reportadas por la fuente.
 | Banco Falabella | 138,12 |
 
 BBVA concentra la mayor cartera vencida promedio entre los
-cinco bancos seleccionados durante 2025.
+cinco bancos seleccionados durante 2025: casi el doble que
+Bancolombia, aunque su cartera total es menor.
+
+*Cálculo:* cartera total − cartera vigente de cada mes de 2025,
+promediada en los 12 meses.
 
 ### Efecto de los castigos de cartera
 
@@ -361,6 +423,11 @@ vigente no crece.
 | Banco de Bogotá | oct 2023 | +13,9 % | +89,0 % | +83,3 % | +0,9 % |
 | Banco de Bogotá | nov 2023 | −5,9 % | −20,1 % | −19,1 % | +2,8 % |
 | Banco de Bogotá | dic 2023 | −12,8 % | −26,8 % | −25,8 % | +0,3 % |
+
+*Cálculo:* cada porcentaje es la variación frente al mes anterior:
+(valor del mes − valor del mes anterior) / valor del mes anterior
+x 100. La mora mayor a 6 meses corresponde a la columna
+`_9_vencida_6_meses` y el saldo E a `saldo_e`.
 
 - **Banco de Bogotá:** a finales de 2023 la mora mayor a 6 meses se
   acumula en octubre y desaparece en noviembre y diciembre sin que

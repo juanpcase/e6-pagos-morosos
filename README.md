@@ -329,7 +329,7 @@ investigación y apoyar la toma de decisiones.
 El proyecto se enfoca en el análisis descriptivo y comparativo,
 sin desarrollar modelos predictivos ni analizar clientes individuales.
 
-### Contrato de datos y granularidad (Sesiones 2 y 5)
+### Contrato de datos (Sesión 2)
 
 - Fuente: Portal de Datos Abiertos de Colombia.
 - API: https://www.datos.gov.co/resource/rvii-eis8.json
@@ -337,38 +337,6 @@ sin desarrollar modelos predictivos ni analizar clientes individuales.
 - Frecuencia: mensual.
 - Formato: JSON.
 - Registros: 28.866.
-
-#### Granularidad
-
-El conjunto de datos «Distribución de cartera por producto» de la
-Superintendencia Financiera recopila, cada mes, la cartera de crédito
-que reportan las entidades vigiladas (bancos, compañías de
-financiamiento, cooperativas financieras, entre otras): saldo total,
-cartera vigente, cartera vencida por tramos de mora, número de clientes en
-mora y número de clientes y saldo en cada calificación de riesgo
-(A a E). El análisis de este proyecto usa solo los bancos
-(tipo_entidad = 1): 30 bancos en total, de los cuales 22 reportan
-tarjetas de crédito en algún momento del periodo: 21 en 2023, 21 en
-2024 y 22 en 2025. El número cambia porque Banco W (desde julio de
-2023), Ban100 (desde septiembre de 2023) y Lulo Bank (desde enero de
-2025) empezaron a reportar tarjetas durante el periodo.
-
-Cada fila representa la cartera de una entidad financiera en un
-producto de crédito en una fecha de corte mensual. Cada producto
-tiene una fila con su total (renglón 5) y algunos tienen filas
-adicionales con su desglose (por ejemplo, tarjetas de crédito por
-nivel de ingreso). Es información agregada: cada valor es la suma
-de todos los clientes de la entidad en ese producto y mes (por
-ejemplo, el total de clientes en mora), sin datos de personas. Esto
-permite comparar entidades y productos, pero no analizar clientes
-individuales.
-
-La clave técnica es id_fila, proveniente del identificador original
-de Socrata.
-
-La clave natural identifica una fila por su significado (entidad,
-mes, producto y concepto): tipo_entidad, codigo_entidad, fecha_corte,
-unicap, renglon y desc_renglon.
 
 ### Extracción (Sesión 3)
 
@@ -442,6 +410,55 @@ manera única.
 
 Comparando los registros esperados, extraídos, cargados y
 transformados. En todos los casos se obtuvieron 28.866 registros.
+
+### Granularidad (Sesión 5)
+
+El conjunto de datos «Distribución de cartera por producto» de la
+Superintendencia Financiera recopila, cada mes, la cartera de crédito
+que reportan las entidades vigiladas (bancos, compañías de
+financiamiento, cooperativas financieras, entre otras): saldo total,
+cartera vigente, cartera vencida por tramos de mora, número de clientes en
+mora y número de clientes y saldo en cada calificación de riesgo
+(A a E). El análisis de este proyecto usa solo los bancos
+(tipo_entidad = 1): 30 bancos en total, de los cuales 22 reportan
+tarjetas de crédito en algún momento del periodo: 21 en 2023, 21 en
+2024 y 22 en 2025. El número cambia porque Banco W (desde julio de
+2023), Ban100 (desde septiembre de 2023) y Lulo Bank (desde enero de
+2025) empezaron a reportar tarjetas durante el periodo.
+
+Cada fila representa la cartera de una entidad financiera en un
+producto de crédito en una fecha de corte mensual. Cada producto
+tiene una fila con su total (renglón 5) y algunos tienen filas
+adicionales con su desglose (por ejemplo, tarjetas de crédito por
+nivel de ingreso). Es información agregada: cada valor es la suma
+de todos los clientes de la entidad en ese producto y mes (por
+ejemplo, el total de clientes en mora), sin datos de personas. Esto
+permite comparar entidades y productos, pero no analizar clientes
+individuales.
+
+La clave técnica es id_fila, proveniente del identificador original
+de Socrata.
+
+La clave natural identifica una fila por su significado (entidad,
+mes, producto y concepto): tipo_entidad, codigo_entidad, fecha_corte,
+unicap, renglon y desc_renglon.
+
+**Control de granularidad** (`sql/granularidad.sql`): sobre
+`fct_cartera` cuenta las filas, los `id_fila` distintos y las claves
+naturales repetidas.
+
+| Control | Esperado | Resultado |
+|---|---:|---:|
+| Filas | 28.866 | 28.866 |
+| `id_fila` distintos | 28.866 | 28.866 |
+| `id_fila` nulos | 0 | 0 |
+| Claves naturales repetidas (6 columnas) | 0 | 0 |
+| Claves repetidas sin `desc_renglon` (5 columnas) | 0 | 244 (488 filas) · falló |
+
+La prueba con cinco columnas falló porque en cuatro compañías de
+financiamiento los renglones 10 y 15 de tarjetas aparecen dos veces
+con descripciones distintas (ver la rareza en la sección 2). Por eso
+`desc_renglon` forma parte de la clave.
 
 ### Tabla de hechos (Sesión 6)
 
@@ -781,6 +798,17 @@ Ambos métodos generaron las mismas tasas anuales al
 redondear a cuatro decimales.
 
 Se conservaron los valores originales de la fuente.
+
+### Conclusión (Sesión 8)
+
+La conclusión, con sus dos hallazgos (`sql/hallazgo_1.sql` y
+`sql/hallazgo_2.sql`), cuánto confiar, lo que no dice y la
+recomendación, está en la sección 6.
+
+### Cierre (Sesión 9)
+
+El README final se organizó con las siete secciones de la guía de
+cierre; este anexo conserva lo construido en cada sesión.
 
 ## Herramientas utilizadas
 
